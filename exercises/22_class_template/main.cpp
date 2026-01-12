@@ -6,10 +6,14 @@ template<class T>
 struct Tensor4D {
     unsigned int shape[4];
     T *data;
-
+    int size;
     Tensor4D(unsigned int const shape_[4], T const *data_) {
-        unsigned int size = 1;
+        size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for(int i = 0; i < 4; ++i){
+            shape[i] = shape_[i];
+            size *= shape_[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,28 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        int idx_this[4];
+        int stride_this[4], stride_others[4];
+        for(int i = 0; i < 4; ++i){
+            if(shape[i] != others.shape[i] && others.shape[i] != 1){
+                throw std::invalid_argument("Shape mismatch");
+            }
+        }
+        stride_this[3] = 1, stride_others[3] = 1;
+        for(int i = 2; i >= 0; --i){
+            stride_this[i] = stride_this[i + 1] * shape[i + 1];
+            stride_others[i] = stride_others[i + 1] * others.shape[i + 1];
+        }
+        for(int this_offset = 0; this_offset < size; ++this_offset){
+            int temp = this_offset;
+            int others_offset = 0;
+            for(int j = 0; j < 4; ++j){
+                idx_this[j] = temp / stride_this[j];
+                temp %= stride_this[j];
+                others_offset += others.shape[j] != 1 ? idx_this[j] * stride_others[j] : 0;
+            }
+            data[this_offset] += others.data[others_offset];
+        }
         return *this;
     }
 };
