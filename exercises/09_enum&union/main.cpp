@@ -37,9 +37,14 @@ ColorEnum convert_by_pun(Color c) {
 
     TypePun pun;
     // TODO: 补全类型双关转换
-
-    return pun.e;
+    pun.c = c;        // 将 Color 值存储到 union 中
+    return pun.e;     // 以 ColorEnum 类型读取相同的内存位置
 }
+/*
+内存共享：union 中的 e 和 c 共享同一块内存
+类型转换：通过不同的类型访问同一内存位置
+值映射：由于两个枚举的对应值相同，转换是有效的
+*/
 
 int main(int argc, char **argv) {
     ASSERT(convert_by_pun(Color::Red) == COLOR_RED, "Type punning conversion");

@@ -2,6 +2,14 @@
 
 // READ: 数组 <https://zh.cppreference.com/w/cpp/language/array>
 
+/*
+判断 arr[i] 是否为非零值
+在C++中，非零值被视为 true，零值被视为 false
+由于数组初始化：unsigned long long arr[90]{0, 1};
+arr[0] = 0（零值，false）
+arr[1] = 1（非零值，true）
+arr[2] 到 arr[89] 都是0（零值，false）
+*/
 unsigned long long arr[90]{0, 1};
 unsigned long long fibonacci(int i) {
     switch (i) {
@@ -11,13 +19,14 @@ unsigned long long fibonacci(int i) {
             return 1;
         default:
             // TODO: 补全三目表达式缺失的部分
-            return <condition> ? <cache> : (arr[i] = fibonacci(i - 1) + fibonacci(i - 2));
+            return arr[i] ? arr[i] : (arr[i] = fibonacci(i - 1) + fibonacci(i - 2));
     }
 }
 
 int main(int argc, char **argv) {
     // TODO: 为此 ASSERT 填写正确的值
-    ASSERT(sizeof(arr) == ?, "sizeof array is size of all its elements");
+    std::cout<<"sizeof(unsgined long long) = "<<sizeof(unsigned long long)<<std::endl; // 8
+    ASSERT(sizeof(arr) == 90 * sizeof(unsigned long long), "sizeof array is size of all its elements");
     // ---- 不要修改以下代码 ----
     ASSERT(fibonacci(2) == 1, "fibonacci(2) should be 1");
     ASSERT(fibonacci(20) == 6765, "fibonacci(20) should be 6765");
